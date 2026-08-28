@@ -771,6 +771,31 @@ a {
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.14);
 }
 
+/* Godrej Authorised Dealer Badge */
+.hero-badge-godrej {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(33, 64, 153, 0.25);
+  color: var(--brand-blue);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 50px;
+  margin-bottom: 16px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hero-badge-godrej svg {
+  fill: var(--primary-orange);
+  flex-shrink: 0;
+}
+
 /* Category Pills */
 .hero-category-pills {
   display: flex;
@@ -1337,6 +1362,12 @@ a {
   line-height: 1.7;
 }
 
+@media (min-width: 1025px) {
+  .services-grid__card:nth-child(7):last-child {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 1024px) {
   .services-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1666,6 +1697,9 @@ a {
   border-radius: var(--border-radius);
   border: 1px solid transparent;
   transition: var(--transition-smooth);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .why-us__item:hover {
@@ -1686,6 +1720,7 @@ a {
   margin: 0 auto 20px;
   color: var(--primary-orange);
   transition: var(--transition-smooth);
+  flex-shrink: 0;
 }
 
 .why-us__item-icon svg {
@@ -1715,6 +1750,33 @@ a {
   font-size: 0.95rem;
   color: var(--text-muted);
   line-height: 1.6;
+}
+
+.why-us__feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px auto 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.why-us__feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.why-us__check-icon {
+  stroke: var(--primary-orange);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 @media (max-width: 1024px) {
