@@ -209,6 +209,144 @@ async function runAudit() {
         console.log(`Captured: ${secFile}`);
       }
     }
+
+    // --- Specific Verification 1: Mobile Drawer & Action Buttons ---
+    console.log(`\n--- Testing Mobile Drawer on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', {
+      expression: `
+        document.querySelector('.header__hamburger').click();
+      `
+    });
+    await sleep(500);
+
+    const drawerStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const drawer = document.querySelector('.mobile-drawer');
+          const actions = document.querySelector('.mobile-drawer__actions');
+          const btns = Array.from(actions ? actions.querySelectorAll('.mobile-action-btn') : []);
+          const vh = window.innerHeight;
+          const btnInfo = btns.map(b => {
+            const r = b.getBoundingClientRect();
+            return { text: b.textContent.trim(), top: r.top, bottom: r.bottom, visible: r.bottom <= vh && r.top >= 0 };
+          });
+          return {
+            isOpen: drawer.classList.contains('mobile-drawer--open'),
+            buttonCount: btns.length,
+            buttons: btnInfo,
+            allButtonsVisible: btnInfo.every(b => b.visible)
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Drawer Status:', JSON.stringify(drawerStatus.result.value, null, 2));
+
+    const drawerShot = await client.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${vp.name}-drawer-open.png`), Buffer.from(drawerShot.data, 'base64'));
+    console.log(`Captured drawer screenshot: ${vp.name}-drawer-open.png`);
+
+    // Close drawer using close button
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const closeBtn = document.getElementById('mobileDrawerClose');
+        if (closeBtn) closeBtn.click();
+        else document.querySelector('.header__hamburger').click();
+      `
+    });
+    await sleep(400);
+
+    // --- Specific Verification 2: Service Card Click (Must NOT open modal) ---
+    console.log(`\n--- Testing Service Card Click on ${vp.name} ---`);
+    const modalBeforeClick = await client.send('Runtime.evaluate', {
+      expression: `document.getElementById('enquiryModal').classList.contains('modal--open')`,
+      returnByValue: true
+    });
+
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const firstCard = document.querySelector('.services-grid__card');
+        if (firstCard) firstCard.click();
+      `
+    });
+    await sleep(300);
+
+    const modalAfterClick = await client.send('Runtime.evaluate', {
+      expression: `document.getElementById('enquiryModal').classList.contains('modal--open')`,
+      returnByValue: true
+    });
+    console.log(`Service card click test: Modal open before = ${modalBeforeClick.result.value}, Modal open after = ${modalAfterClick.result.value} (Expected: false)`);
+
+    // --- Specific Verification 3: Testimonials Stacking Cards on Scroll ---
+    console.log(`\n--- Testing Testimonials Stacking on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const testSec = document.getElementById('testimonials');
+        if (testSec) {
+          testSec.scrollIntoView({ block: 'start', behavior: 'instant' });
+          window.scrollBy(0, 320); // scroll into the stacking cards
+        }
+      `
+    });
+    await sleep(500);
+
+    const stackingStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const cards = Array.from(document.querySelectorAll('.stack-card'));
+          return cards.map((c, i) => {
+            const r = c.getBoundingClientRect();
+            const comp = window.getComputedStyle(c);
+            return {
+              card: i + 1,
+              position: comp.position,
+              topCss: comp.top,
+              rectTop: Math.round(r.top),
+              rectBottom: Math.round(r.bottom)
+            };
+          });
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Stacking Cards Status on Scroll:', JSON.stringify(stackingStatus.result.value, null, 2));
+
+    const stackShot = await client.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${vp.name}-testimonials-stacked.png`), Buffer.from(stackShot.data, 'base64'));
+    console.log(`Captured: ${vp.name}-testimonials-stacked.png`);
+
+    // --- Specific Verification 4: Floating Action Buttons De-Collision ---
+    console.log(`\n--- Testing Floating Action Buttons Collision on ${vp.name} ---`);
+    const fabStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const wa = document.querySelector('.side-rail__link--whatsapp');
+          const email = document.querySelector('.side-rail__link--email');
+          const scrollTop = document.querySelector('.scroll-top');
+
+          const getR = el => el ? el.getBoundingClientRect() : null;
+          const rWa = getR(wa);
+          const rEmail = getR(email);
+          const rScroll = getR(scrollTop);
+
+          const intersects = (a, b) => {
+            if (!a || !b) return false;
+            return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+          };
+
+          return {
+            wa: rWa ? { x: Math.round(rWa.x), y: Math.round(rWa.y), w: Math.round(rWa.width), h: Math.round(rWa.height) } : null,
+            email: rEmail ? { x: Math.round(rEmail.x), y: Math.round(rEmail.y), w: Math.round(rEmail.width), h: Math.round(rEmail.height) } : null,
+            scrollTop: rScroll ? { x: Math.round(rScroll.x), y: Math.round(rScroll.y), w: Math.round(rScroll.width), h: Math.round(rScroll.height) } : null,
+            waEmailOverlap: intersects(rWa, rEmail),
+            waScrollOverlap: intersects(rWa, rScroll),
+            emailScrollOverlap: intersects(rEmail, rScroll)
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Floating Action Buttons Status:', JSON.stringify(fabStatus.result.value, null, 2));
   }
 
   client.close();

@@ -89,6 +89,16 @@ function initMobileMenu() {
     if (e.target === drawer) closeDrawer();
   });
 
+  const drawerCloseBtn = drawer.querySelector('#mobileDrawerClose');
+  if (drawerCloseBtn) {
+    drawerCloseBtn.addEventListener('click', closeDrawer);
+  }
+
+  const actionBtns = drawer.querySelectorAll('.mobile-action-btn');
+  actionBtns.forEach(btn => {
+    btn.addEventListener('click', closeDrawer);
+  });
+
   if (productsToggle && productsList) {
     productsToggle.addEventListener('click', () => {
       const isExpanded = productsToggle.classList.contains('mobile-drawer__products-toggle--open');
