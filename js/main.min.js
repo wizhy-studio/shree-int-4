@@ -236,7 +236,7 @@ function initGalleryDrag() {
   let autoScrollPaused = false;
 
   /* ---------- Desktop: drag & badge tracker ---------- */
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  if (window.innerWidth > 1024 && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
 
     // Custom "Drag" circular badge follows cursor inside gallery container
     if (container && dragBadge) {
@@ -316,7 +316,9 @@ function initGalleryDrag() {
 
   } else {
     /* ---------- Touch: native horizontal scroll ---------- */
+    track.style.transform = 'none';
     track.style.overflowX = 'auto';
+    track.style.webkitOverflowScrolling = 'touch';
     track.style.cursor    = 'default';
   }
 
