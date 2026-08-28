@@ -251,14 +251,18 @@ a {
   top: 0;
   background-color: #ffffff; /* Solid background so it hides content scrolling underneath */
   z-index: 2000; /* Ensure header is above relative page content */
-  transition: var(--transition-smooth);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, background-color 0.3s ease;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  will-change: transform;
+}
+
+.header--hidden {
+  transform: translateY(-100%) !important;
 }
 
 .header--scrolled {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); /* More pronounced drop shadow */
 }
-
 
 .header__container {
   display: flex;
@@ -267,9 +271,68 @@ a {
   height: 80px;
 }
 
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
 .header__logo-img {
-  height: 50px;
+  height: 48px;
   display: block;
+}
+
+.header__logo-text {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--brand-blue);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+.header__contact-btn {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .header__contact-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-orange);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    margin-right: 10px;
+    margin-left: auto;
+    box-shadow: 0 2px 8px rgba(242, 101, 34, 0.3);
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+  }
+  .header__contact-btn:hover {
+    background: var(--accent-red);
+    transform: translateY(-1px);
+  }
+  .header__logo-text {
+    font-size: 1.08rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header__logo-text {
+    font-size: 0.95rem;
+  }
+  .header__contact-btn {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    margin-right: 8px;
+  }
 }
 
 .header__nav-list {
@@ -1547,12 +1610,28 @@ a {
 }
 
 @media (max-width: 767px) {
+  .services-grid-section {
+    overflow: visible !important;
+  }
   .services-grid {
-    grid-template-columns: 1fr;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    padding-bottom: 80px !important;
   }
   .services-grid__card {
     grid-column: auto !important;
-    padding: 30px 24px;
+    position: sticky !important;
+    top: calc(75px + var(--card-index) * 10px) !important;
+    min-height: 250px !important;
+    margin-bottom: 40px !important;
+    padding: 26px 20px !important;
+    background-color: #ffffff !important;
+    border-radius: 20px !important;
+    box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(33, 64, 153, 0.1) !important;
+    border: 1px solid rgba(33, 64, 153, 0.12) !important;
+    will-change: transform;
+    transition: transform 0.25s ease-out, box-shadow 0.25s ease-out !important;
   }
 }
 
@@ -2676,11 +2755,24 @@ a {
 
 @media (max-width: 767px) {
   .footer__grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 32px 20px !important;
   }
-  .footer__col:nth-child(1) {
-    grid-column: auto;
+  .footer__offices {
+    grid-column: span 2 !important;
+  }
+  .footer__links {
+    grid-column: 1 !important;
+  }
+  .footer__products {
+    grid-column: 2 !important;
+  }
+  .footer__contact {
+    grid-column: span 2 !important;
+  }
+  .footer__heading {
+    margin-bottom: 14px !important;
   }
 }
 
@@ -3958,17 +4050,43 @@ a {
 }
 
 @media (max-width: 767px) {
+  .invertase-stories-wrapper {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 16px 20px 16px;
+  }
+  .invertase-stories-track {
+    gap: 14px;
+    padding: 0 8px;
+  }
+  .inv-card {
+    height: 330px !important;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
   .inv-card.active {
-    width: 320px;
+    width: calc(100vw - 50px) !important;
+    max-width: 340px !important;
   }
   .inv-card:not(.active) {
-    width: 200px;
+    width: 100px !important;
   }
   .inv-card-content {
-    padding: 20px;
+    padding: 22px 18px 26px 18px !important;
   }
   .inv-card-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
+  }
+  .inv-card-collapsed {
+    padding: 16px 10px !important;
+  }
+  .inv-collapsed-logo {
+    font-size: 0.82rem !important;
+    letter-spacing: 1.5px !important;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }
 }
 

@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTestimonialsSlider();
   initPartnerTrail();
   initStackingCards();
+  initServicesStacking();
   initSuccessStoriesAccordion();
 });
 
@@ -34,11 +35,29 @@ function initStickyHeader() {
   if (!header) return;
 
   let ticking = false;
+  let lastScrollY = window.scrollY;
+  const scrollDelta = 8;
 
   window.addEventListener('scroll', () => {
     if (!ticking) {
       requestAnimationFrame(() => {
-        header.classList.toggle('header--scrolled', window.scrollY > 50);
+        const currentScrollY = window.scrollY;
+        
+        // Sticky shadow
+        header.classList.toggle('header--scrolled', currentScrollY > 50);
+        
+        // Smart Hide on scroll down, Show on scroll up
+        if (currentScrollY <= 80) {
+          header.classList.remove('header--hidden');
+        } else if (currentScrollY > lastScrollY + scrollDelta) {
+          // Scrolling down -> hide banner/header
+          header.classList.add('header--hidden');
+        } else if (currentScrollY < lastScrollY - scrollDelta) {
+          // Scrolling up -> show banner/header
+          header.classList.remove('header--hidden');
+        }
+        
+        lastScrollY = currentScrollY;
         ticking = false;
       });
       ticking = true;
@@ -833,6 +852,45 @@ function initStackingCards() {
 }
 
 /* ------------------------------------------------------------
+   17B. Services Grid Mobile Stacking Cards
+   ------------------------------------------------------------ */
+function initServicesStacking() {
+  const cards = document.querySelectorAll('.services-grid__card');
+  if (!cards.length) return;
+
+  const updateServicesTransforms = () => {
+    if (window.innerWidth > 767) {
+      cards.forEach(card => card.style.transform = '');
+      return;
+    }
+
+    const totalCards = cards.length;
+    cards.forEach((card, index) => {
+      const rect = card.getBoundingClientRect();
+      const nextCard = cards[index + 1];
+      if (nextCard) {
+        const nextRect = nextCard.getBoundingClientRect();
+        const cardHeight = rect.height || 260;
+        const overlap = Math.max(0, rect.bottom - nextRect.top);
+        const progress = Math.min(1, Math.max(0, overlap / cardHeight));
+        const maxScaleReduction = (totalCards - 1 - index) * 0.02;
+        const currentScale = 1 - progress * maxScaleReduction;
+        card.style.transform = `scale(${currentScale})`;
+      } else {
+        card.style.transform = 'scale(1)';
+      }
+    });
+  };
+
+  window.addEventListener('scroll', () => {
+    requestAnimationFrame(updateServicesTransforms);
+  }, { passive: true });
+
+  window.addEventListener('resize', updateServicesTransforms);
+  updateServicesTransforms();
+}
+
+/* ------------------------------------------------------------
    Success Stories Horizontal Slider (Invertase.io replica)
    ------------------------------------------------------------ */
 function initSuccessStoriesAccordion() {
@@ -843,7 +901,7 @@ function initSuccessStoriesAccordion() {
   let currentIndex = 0;
   let autoPlayInterval = null;
 
-  function setActiveCard(index) {
+  function setActiveCard(index, smoothScroll = true) {
     currentIndex = index;
     cards.forEach((card, i) => {
       if (i === index) {
@@ -853,17 +911,21 @@ function initSuccessStoriesAccordion() {
       }
     });
 
-    // Auto scroll track horizontally to center active card
     const wrapper = document.getElementById('storiesWrapper');
     if (wrapper && cards[index]) {
-      const cardOffset = cards[index].offsetLeft;
-      const cardWidth = cards[index].offsetWidth;
-      const wrapperWidth = wrapper.offsetWidth;
-      const scrollPos = cardOffset - (wrapperWidth / 2) + (cardWidth / 2);
-      wrapper.scrollTo({
-        left: Math.max(0, scrollPos),
-        behavior: 'smooth'
-      });
+      // Smoothly center the active card
+      setTimeout(() => {
+        const card = cards[index];
+        if (!card) return;
+        const cardOffset = card.offsetLeft;
+        const cardWidth = card.offsetWidth;
+        const wrapperWidth = wrapper.offsetWidth;
+        const scrollPos = cardOffset - (wrapperWidth / 2) + (cardWidth / 2);
+        wrapper.scrollTo({
+          left: Math.max(0, scrollPos),
+          behavior: smoothScroll ? 'smooth' : 'auto'
+        });
+      }, 60);
     }
   }
 
@@ -875,16 +937,20 @@ function initSuccessStoriesAccordion() {
     });
 
     card.addEventListener('mouseleave', () => {
-      startAutoPlay();
+      if (window.innerWidth > 767) {
+        startAutoPlay();
+      }
     });
 
     card.addEventListener('click', () => {
+      stopAutoPlay();
       setActiveCard(i);
     });
   });
 
-  // Auto Play every 4 seconds
+  // Auto Play every 4 seconds (desktop only to prevent mobile jumping)
   function startAutoPlay() {
+    if (window.innerWidth <= 767) return;
     if (autoPlayInterval) clearInterval(autoPlayInterval);
     autoPlayInterval = setInterval(() => {
       const nextIndex = (currentIndex + 1) % cards.length;
@@ -896,7 +962,9 @@ function initSuccessStoriesAccordion() {
     if (autoPlayInterval) clearInterval(autoPlayInterval);
   }
 
-  startAutoPlay();
+  if (window.innerWidth > 767) {
+    startAutoPlay();
+  }
 }
 
 /* ------------------------------------------------------------

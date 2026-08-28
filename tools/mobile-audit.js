@@ -347,6 +347,159 @@ async function runAudit() {
       returnByValue: true
     });
     console.log('Floating Action Buttons Status:', JSON.stringify(fabStatus.result.value, null, 2));
+
+    // --- Specific Verification 5: Header Logo Text, Contact Button, and Smart Scroll ---
+    console.log(`\n--- Testing Header Features & Smart Scroll on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', { expression: `window.scrollTo({ top: 0, behavior: 'instant' });` });
+    await sleep(400);
+
+    const headerStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const logoText = document.querySelector('.header__logo-text');
+          const contactBtn = document.querySelector('.header__contact-btn');
+          const logoRect = logoText ? logoText.getBoundingClientRect() : null;
+          const contactRect = contactBtn ? contactBtn.getBoundingClientRect() : null;
+          return {
+            logoTextVisible: !!logoText && logoRect.width > 0 && logoRect.height > 0,
+            logoTextContent: logoText ? logoText.textContent.trim() : '',
+            contactBtnVisible: !!contactBtn && contactRect.width > 0 && contactRect.height > 0,
+            contactBtnText: contactBtn ? contactBtn.textContent.trim() : ''
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Header Elements:', JSON.stringify(headerStatus.result.value, null, 2));
+
+    // Test Smart Auto-Hide Header
+    await client.send('Runtime.evaluate', { expression: `window.scrollBy({ top: 350, behavior: 'instant' });` });
+    await sleep(500);
+    const scrolledDownHeader = await client.send('Runtime.evaluate', {
+      expression: `document.querySelector('.header').classList.contains('header--hidden')`,
+      returnByValue: true
+    });
+
+    await client.send('Runtime.evaluate', { expression: `window.scrollBy({ top: -150, behavior: 'instant' });` });
+    await sleep(500);
+    const scrolledUpHeader = await client.send('Runtime.evaluate', {
+      expression: `document.querySelector('.header').classList.contains('header--hidden')`,
+      returnByValue: true
+    });
+    console.log(`Header Smart Scroll: Scrolled Down Hidden = ${scrolledDownHeader.result.value} (Expected: true), Scrolled Up Hidden = ${scrolledUpHeader.result.value} (Expected: false)`);
+
+    // --- Specific Verification 6: Services Stacking Cards on Mobile ---
+    console.log(`\n--- Testing Services Stacking Cards on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const servSec = document.getElementById('services');
+        if (servSec) {
+          servSec.scrollIntoView({ block: 'start', behavior: 'instant' });
+          window.scrollBy(0, 200);
+        }
+      `
+    });
+    await sleep(500);
+
+    const servicesStackStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const cards = Array.from(document.querySelectorAll('.services-grid__card'));
+          return cards.slice(0, 3).map((c, i) => {
+            const comp = window.getComputedStyle(c);
+            const r = c.getBoundingClientRect();
+            return {
+              card: i + 1,
+              position: comp.position,
+              topCss: comp.top,
+              rectTop: Math.round(r.top)
+            };
+          });
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Services Stacking Status:', JSON.stringify(servicesStackStatus.result.value, null, 2));
+    const servShot = await client.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${vp.name}-services-stacked.png`), Buffer.from(servShot.data, 'base64'));
+
+    // --- Specific Verification 7: Success Stories Box Sizing & Centering on Click ---
+    console.log(`\n--- Testing Success Stories Box Click on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const ssSec = document.getElementById('success-stories');
+        if (ssSec) {
+          ssSec.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      `
+    });
+    await sleep(400);
+
+    // Click card 2
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const cards = document.querySelectorAll('.inv-card');
+        if (cards[1]) cards[1].click();
+      `
+    });
+    await sleep(600);
+
+    const storyStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const activeCard = document.querySelector('.inv-card.active');
+          if (!activeCard) return null;
+          const r = activeCard.getBoundingClientRect();
+          const vw = window.innerWidth;
+          return {
+            index: activeCard.getAttribute('data-index'),
+            width: Math.round(r.width),
+            left: Math.round(r.left),
+            right: Math.round(r.right),
+            viewportWidth: vw,
+            fitsInViewport: r.width <= vw,
+            withinScreenBounds: r.left >= -10 && r.right <= vw + 10
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Success Stories Active Box Status:', JSON.stringify(storyStatus.result.value, null, 2));
+    const storyShot = await client.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${vp.name}-success-story-active.png`), Buffer.from(storyShot.data, 'base64'));
+
+    // --- Specific Verification 8: Footer 2-Column Adjacent Layout ---
+    console.log(`\n--- Testing Footer 2-Column Layout on ${vp.name} ---`);
+    await client.send('Runtime.evaluate', {
+      expression: `
+        const footer = document.getElementById('footer');
+        if (footer) footer.scrollIntoView({ block: 'start', behavior: 'instant' });
+      `
+    });
+    await sleep(400);
+
+    const footerColsStatus = await client.send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const links = document.querySelector('.footer__links');
+          const products = document.querySelector('.footer__products');
+          if (!links || !products) return null;
+          const rLinks = links.getBoundingClientRect();
+          const rProducts = products.getBoundingClientRect();
+          return {
+            linksTop: Math.round(rLinks.top),
+            productsTop: Math.round(rProducts.top),
+            linksLeft: Math.round(rLinks.left),
+            productsLeft: Math.round(rProducts.left),
+            isAdjacentSideBySide: Math.abs(rLinks.top - rProducts.top) < 30 && rProducts.left > rLinks.left
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Footer Columns Adjacent Status:', JSON.stringify(footerColsStatus.result.value, null, 2));
+    const footerShot = await client.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${vp.name}-footer-adjacent.png`), Buffer.from(footerShot.data, 'base64'));
   }
 
   client.close();
