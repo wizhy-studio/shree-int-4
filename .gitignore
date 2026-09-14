@@ -2,5 +2,9 @@ Archive/
 backup_*/
 *.bak
 Hero_section_images/
-tools/screenshots/
+tools/
+can be deleted/
 mobile_test.png
+*.png
+transformations.html
+

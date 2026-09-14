@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStackingCards();
   initServicesStacking();
   initSuccessStoriesAccordion();
+  initTransformationShowcase();
 });
 
 /* ------------------------------------------------------------
@@ -1127,6 +1128,126 @@ function initHeroCinematic() {
     });
   }
 }
+
+/* ------------------------------------------------------------
+   Dedicated Transformation Showcase (Before on Left, After on Right)
+   ------------------------------------------------------------ */
+function initTransformationShowcase() {
+  const section = document.getElementById('transformations');
+  if (!section) return;
+
+  const tabs = section.querySelectorAll('.transf-tab-btn');
+  const slider = document.getElementById('transfDedicatedSlider');
+  const afterWrapper = document.getElementById('transfAfterWrapper');
+  const handle = document.getElementById('transfHandle');
+
+  // Before picture elements (Layer 1 Base)
+  const bfrAvif = document.getElementById('transfBfrAvif');
+  const bfrWebp = document.getElementById('transfBfrWebp');
+  const bfrImg = document.getElementById('transfBfrImg');
+
+  // After picture elements (Layer 2 Overlay)
+  const aftAvif = document.getElementById('transfAftAvif');
+  const aftWebp = document.getElementById('transfAftWebp');
+  const aftImg = document.getElementById('transfAftImg');
+
+  // Metadata elements
+  const roomTitle = document.getElementById('transfRoomTitle');
+  const location = document.getElementById('transfLocation');
+  const scope = document.getElementById('transfScope');
+
+  // Keep the after image picture width matched to container width
+  function syncAfterImageWidth() {
+    if (!slider || !afterWrapper) return;
+    const w = slider.offsetWidth;
+    const afterPic = afterWrapper.querySelector('picture');
+    const afterImage = afterWrapper.querySelector('img');
+    if (afterPic) afterPic.style.width = w + 'px';
+    if (afterImage) afterImage.style.width = w + 'px';
+  }
+
+  window.addEventListener('resize', syncAfterImageWidth, { passive: true });
+  syncAfterImageWidth();
+
+  // Tab switching logic
+  if (tabs.length) {
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const bAvif = tab.getAttribute('data-bfr-avif');
+        const bWebp = tab.getAttribute('data-bfr-webp');
+        const aAvif = tab.getAttribute('data-aft-avif');
+        const aWebp = tab.getAttribute('data-aft-webp');
+
+        // Swap Left / Before Overlay (Layer 2 - width clipped from left: 0) -> Raw Before Space
+        if (aftAvif && bAvif) aftAvif.srcset = bAvif;
+        if (aftWebp && bWebp) aftWebp.srcset = bWebp;
+        if (aftImg && bWebp) aftImg.src = bWebp;
+
+        // Swap Right / After Base (Layer 1 - visible on right) -> Completed After Space
+        if (bfrAvif && aAvif) bfrAvif.srcset = aAvif;
+        if (bfrWebp && aWebp) bfrWebp.srcset = aWebp;
+        if (bfrImg && aWebp) bfrImg.src = aWebp;
+
+        // Ensure inner dimensions match container
+        syncAfterImageWidth();
+
+        // Update Metadata
+        if (roomTitle) roomTitle.textContent = tab.getAttribute('data-room');
+        if (location) location.textContent = '📍 ' + tab.getAttribute('data-location');
+        if (scope) scope.textContent = tab.getAttribute('data-scope');
+      });
+    });
+  }
+
+  // Draggable Split Slider Logic (Exactly matching heroBaSlider)
+  if (slider && afterWrapper && handle) {
+    let isDragging = false;
+
+    function setSliderPosition(x) {
+      const rect = slider.getBoundingClientRect();
+      let offsetX = x - rect.left;
+      if (offsetX < 0) offsetX = 0;
+      if (offsetX > rect.width) offsetX = rect.width;
+
+      const percentage = (offsetX / rect.width) * 100;
+      afterWrapper.style.width = percentage + '%';
+      handle.style.left = percentage + '%';
+    }
+
+    slider.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      setSliderPosition(e.clientX);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      setSliderPosition(e.clientX);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    // Touch support (Mobile First)
+    slider.addEventListener('touchstart', (e) => {
+      isDragging = true;
+      if (e.touches[0]) setSliderPosition(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      if (e.touches[0]) setSliderPosition(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+  }
+}
+
 
 
 
