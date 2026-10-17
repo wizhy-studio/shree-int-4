@@ -1178,18 +1178,20 @@ function initTransformationShowcase() {
 
         const bAvif = tab.getAttribute('data-bfr-avif');
         const bWebp = tab.getAttribute('data-bfr-webp');
+        const bJpg = tab.getAttribute('data-bfr-jpg');
         const aAvif = tab.getAttribute('data-aft-avif');
         const aWebp = tab.getAttribute('data-aft-webp');
+        const aJpg = tab.getAttribute('data-aft-jpg');
 
         // Swap Left / Before Overlay (Layer 2 - width clipped from left: 0) -> Raw Before Space
         if (aftAvif && bAvif) aftAvif.srcset = bAvif;
         if (aftWebp && bWebp) aftWebp.srcset = bWebp;
-        if (aftImg && bWebp) aftImg.src = bWebp;
+        if (aftImg) aftImg.src = bJpg || bWebp;
 
         // Swap Right / After Base (Layer 1 - visible on right) -> Completed After Space
         if (bfrAvif && aAvif) bfrAvif.srcset = aAvif;
         if (bfrWebp && aWebp) bfrWebp.srcset = aWebp;
-        if (bfrImg && aWebp) bfrImg.src = aWebp;
+        if (bfrImg) bfrImg.src = aJpg || aWebp;
 
         // Ensure inner dimensions match container
         syncAfterImageWidth();
