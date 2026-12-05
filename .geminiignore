@@ -1,0 +1,16 @@
+# Ignore heavy archives, backups, and media from indexing and search
+node_modules/
+Archive/
+backup_*/
+Hero_section_images/
+tools/
+can be deleted/
+scratch/
+*.bak
+*.zip
+*.tar.gz
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
