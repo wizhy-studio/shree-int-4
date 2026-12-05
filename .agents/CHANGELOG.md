@@ -31,3 +31,8 @@ All notable changes to this project are documented here. Each entry records the 
   - Added server-side category filtering in `page-portfolio.php` for `?category=` and `/portfolio/<cat>/` and fixed `Decorative Units` footer link to `?category=others`.
   - Removed duplicate `<title>` / canonical / OG tags from `header.php` and added Yoast SEO filters in `functions.php` so `/` canonicalizes to `https://shreeinterior.org/` (not `/home/`) and portfolio category pages have unique titles & canonicals.
   - Fixed JSON-LD `logo.svg` URLs in `header.php` to use `get_theme_file_uri( '/assets/images/logo.svg' )`.
+- Deployed approved mobile 375px layout fixes (`shree-interior-ag/css/style.css` and `shree-interior-ag/css/style.min.css` only; `main.min.js` kept unmodified) to `shree-hostinger` after taking backup `live_backup_2026-12-05_pre_mobile_375_deploy_v03.zip` (`172` files), and ran `wp litespeed-purge all`.
+- **Open follow-up items**:
+  1. **Google Maps embeds (`template-parts/contact.php`)**: Two `140×140px` `maps.google.com/maps?...&output=embed` iframes return HTTP `200` but render as dark navy squares in headless browser; needs real-browser check and larger iframe or static map fallback.
+  2. **Footer copyright contrast (`css/style.css`)**: `.footer__bottom` uses `rgba(255, 255, 255, 0.4)` (`3.24:1`–`3.73:1` against `#0e1b3d`/`#1c3272`), below WCAG AA `4.5:1`.
+  3. **CSS browser cache (`functions.php`)**: `style.min.css?ver=1.0.4` is served with `Cache-Control: public, max-age=604800` (7 days); returning browsers (including headless browser cache) keep old CSS until hard-refresh unless `$theme_version` is bumped to `1.0.5`.
