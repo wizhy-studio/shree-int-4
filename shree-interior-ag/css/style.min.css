@@ -1,5 +1,5 @@
 /* ============================================================
-   Shree Interior ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Premium CSS Style Definitions
+   Shree Interior ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Premium CSS Style Definitions
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -2796,6 +2796,9 @@ a {
 }
 
 @media (max-width: 767px) {
+  .footer {
+    padding-bottom: 125px !important;
+  }
   .footer__grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
