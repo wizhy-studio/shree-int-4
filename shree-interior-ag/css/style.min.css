@@ -1,5 +1,5 @@
 /* ============================================================
-   Shree Interior Ã¢â‚¬â€ Premium CSS Style Definitions
+   Shree Interior ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Premium CSS Style Definitions
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -1955,12 +1955,17 @@ a {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     cursor: default;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    transform: none !important;
     padding: 10px 24px;
     gap: 18px;
   }
   .gallery__card {
     width: 290px !important;
     height: 390px !important;
+    flex: 0 0 auto;
     scroll-snap-align: start;
   }
   .gallery__overlay {
@@ -1975,7 +1980,8 @@ a {
     gap: 14px;
   }
   .gallery__card {
-    width: 265px !important;
+    width: calc(100vw - 48px) !important;
+    max-width: 310px !important;
     height: 360px !important;
   }
   .gallery__name {
