@@ -1,5 +1,5 @@
 /* ============================================================
-   Shree Interior â€” Premium CSS Style Definitions
+   Shree Interior Ã¢â‚¬â€ Premium CSS Style Definitions
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -1651,22 +1651,23 @@ a {
   .services-grid {
     display: flex !important;
     flex-direction: column !important;
+    gap: 20px !important;
     position: relative !important;
-    padding-bottom: 80px !important;
+    padding-bottom: 0 !important;
   }
   .services-grid__card {
     grid-column: auto !important;
-    position: sticky !important;
-    top: calc(75px + var(--card-index) * 10px) !important;
-    min-height: 250px !important;
-    margin-bottom: 40px !important;
+    position: relative !important;
+    top: auto !important;
+    min-height: auto !important;
+    margin-bottom: 0 !important;
     padding: 26px 20px !important;
     background-color: #ffffff !important;
     border-radius: 20px !important;
-    box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(33, 64, 153, 0.1) !important;
+    box-shadow: 0 10px 28px rgba(33, 64, 153, 0.08) !important;
     border: 1px solid rgba(33, 64, 153, 0.12) !important;
-    will-change: transform;
-    transition: transform 0.25s ease-out, box-shadow 0.25s ease-out !important;
+    transform: none !important;
+    transition: box-shadow 0.25s ease-out !important;
   }
 }
 
