@@ -1,5 +1,5 @@
 /* ============================================================
-   Shree Interior ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Premium CSS Style Definitions
+   Shree Interior ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Premium CSS Style Definitions
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -4092,34 +4092,43 @@ a {
 }
 
 @media (max-width: 767px) {
+  .invertase-stories-header {
+    padding: 0 16px;
+  }
   .invertase-stories-wrapper {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     padding: 0 16px 20px 16px;
+    max-width: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
   }
   .invertase-stories-track {
-    gap: 14px;
-    padding: 0 8px;
+    gap: 12px;
+    padding: 0;
   }
   .inv-card {
     height: 330px !important;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    flex-shrink: 0;
   }
   .inv-card.active {
-    width: calc(100vw - 50px) !important;
-    max-width: 340px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: 343px !important;
   }
   .inv-card:not(.active) {
     width: 100px !important;
   }
   .inv-card-content {
-    padding: 22px 18px 26px 18px !important;
+    padding: 20px 16px 24px 16px !important;
   }
   .inv-card-title {
-    font-size: 1.12rem !important;
+    font-size: 1.05rem !important;
     line-height: 1.35 !important;
     margin-bottom: 8px !important;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
   }
   .inv-card-collapsed {
     padding: 16px 10px !important;
