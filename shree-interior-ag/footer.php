@@ -43,12 +43,11 @@
       <div class="footer__col footer__products">
         <h3 class="footer__heading">Products</h3>
         <ul class="footer__nav-list">
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=kitchen' ) ); ?>">Kitchen</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=bedroom' ) ); ?>">Bedroom</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=dining-room' ) ); ?>">Dining Room</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=kids-room' ) ); ?>">Kids Room</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=living-room' ) ); ?>">Living Room</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/portfolio/?category=others' ) ); ?>">Decorative Units</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/portfolio/kitchen/' ) ); ?>">Kitchen</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/portfolio/bedroom/' ) ); ?>">Bedroom</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/portfolio/dining-room/' ) ); ?>">Dining Room</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/portfolio/kids-room/' ) ); ?>">Kids Room</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/portfolio/living-room/' ) ); ?>">Living Room</a></li>
         </ul>
       </div>
       
