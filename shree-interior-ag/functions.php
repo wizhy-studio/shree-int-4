@@ -45,7 +45,7 @@ add_action( 'after_setup_theme', 'shree_theme_setup' );
  * Enqueue Styles and Scripts
  */
 function shree_enqueue_assets() {
-    $theme_version = '1.0.4';
+    $theme_version = '1.0.5';
 
     // Google Fonts
     wp_enqueue_style(
