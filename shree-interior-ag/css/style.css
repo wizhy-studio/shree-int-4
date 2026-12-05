@@ -1,5 +1,5 @@
 /* ============================================================
-   Shree Interior — Premium CSS Style Definitions
+   Shree Interior â€” Premium CSS Style Definitions
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -1323,14 +1323,15 @@ a {
   }
   .hero-category-pills {
     display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    white-space: nowrap !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    overflow-x: visible !important;
+    white-space: normal !important;
     gap: 6px !important;
     margin-bottom: 12px !important;
     padding-bottom: 4px !important;
+    width: 100% !important;
+  };
     width: 100% !important;
   }
   .hero-category-pills::-webkit-scrollbar {
